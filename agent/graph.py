@@ -69,6 +69,24 @@ def _instrument_from_question(question: str) -> str:
     return ""
 
 
+def _unknown_instrument_from_question(question: str) -> str:
+    """Recognize common instrument-specific requests for names outside the book."""
+    patterns = (
+        r"\bwhy\s+(?:has|did|is|does)\s+([A-Z][A-Za-z0-9&'.-]*(?:\s+[A-Z][A-Za-z0-9&'.-]*)?)\s+"
+        r"(?:triggered|generated|raised|breached|critical|flagged)\b",
+        r"\b(?:risk\s+alert|position|instrument)\s+(?:for|on|about)\s+"
+        r"([A-Z][A-Za-z0-9&'.-]*(?:\s+[A-Z][A-Za-z0-9&'.-]*)?)\b",
+    )
+    known = {name.casefold() for name in INSTRUMENTS}
+    for pattern in patterns:
+        match = re.search(pattern, question, re.IGNORECASE)
+        if match:
+            candidate = match.group(1).strip()
+            if candidate.casefold() not in known:
+                return candidate
+    return ""
+
+
 def plan_tools(question: str, instrument: str = "") -> list[str]:
     """Select a minimal deterministic tool set from the requested information."""
     q = question.casefold()
@@ -186,6 +204,18 @@ def _tool_arguments(tool_name: str, state: InvestigationState) -> dict:
 def _plan(state: InvestigationState):
     question = state.get("question", "")
     instrument = state.get("instrument") or _instrument_from_question(question)
+    unknown_instrument = _unknown_instrument_from_question(question) if not instrument else ""
+    if unknown_instrument:
+        return {
+            "instrument": unknown_instrument,
+            "selected_tools": [],
+            "tool_calls": [],
+            "status": "unknown_instrument",
+            "explanation": (
+                f"No position was found for {unknown_instrument}. "
+                "No financial calculations were performed."
+            ),
+        }
     selected = plan_tools(question, instrument)
     if not selected:
         return {

@@ -1,10 +1,11 @@
 import sqlite3
+import os
 from contextlib import closing
 from pathlib import Path
 from datetime import datetime, timezone
 from risk_engine.io import ROOT
 
-DB = ROOT / "database" / "audit.db"
+DB = Path(os.getenv("TRADEGUARD_DB", str(ROOT / "database" / "audit.db")))
 
 def record_decision(instrument, decision, reviewer, comment, evidence):
     DB.parent.mkdir(parents=True, exist_ok=True)

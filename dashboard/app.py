@@ -52,14 +52,17 @@ with tab3:
     question = st.text_input("Ask a risk question", "Why has Infosys triggered a trading risk alert?")
     approval_pending = bool(st.session_state.get("pending"))
     if st.button("Run investigation", disabled=approval_pending):
-        graph = build_graph()
-        config = {"configurable": {"thread_id": str(uuid4())}}
-        result = graph.invoke({"question": question}, config=config)
-        st.session_state["graph"] = graph
-        st.session_state["config"] = config
-        st.session_state["investigation"] = result
-        st.session_state["pending"] = result.get("__interrupt__", [])
-        st.rerun()
+        if not question.strip():
+            st.warning("Enter a risk question before running an investigation.")
+        else:
+            graph = build_graph()
+            config = {"configurable": {"thread_id": str(uuid4())}}
+            result = graph.invoke({"question": question}, config=config)
+            st.session_state["graph"] = graph
+            st.session_state["config"] = config
+            st.session_state["investigation"] = result
+            st.session_state["pending"] = result.get("__interrupt__", [])
+            st.rerun()
     result = st.session_state.get("investigation")
     if result:
         st.write(result.get("explanation", ""))

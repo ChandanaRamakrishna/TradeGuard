@@ -39,3 +39,9 @@ htmlcov/
 *.swo
 .DS_Store
 Thumbs.db
+
+qa/selenium/artifacts/
+qa/selenium/report.xml
+__pycache__/
+*.db
+.chroma/
