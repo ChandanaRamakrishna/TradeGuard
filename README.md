@@ -50,10 +50,14 @@ Evaluated using nine curated questions.
 
 *Evaluation results apply to the curated test cases and do not represent general LLM accuracy.*
 
+## QA
+
+The Selenium UI suite has 11 deterministic tests (dashboard metrics, VaR, tabs, and empty input) and 5 LLM/approval tests. The deterministic tests passed locally; the LLM/approval tests passed in local runs after fixing an unknown-instrument hallucination. See [the QA guide](qa/README.md) for commands and test limitations.
+
 ## Run Locally
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/TradeGuard.git
+git clone https://github.com/ChandanaRamakrishna/TradeGuard.git
 cd TradeGuard
 pip install -r requirements.txt
 ```
